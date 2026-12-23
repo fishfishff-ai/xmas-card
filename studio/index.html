@@ -288,14 +288,16 @@ let G={};const resetG=()=>G={fist:0,seen:false,path:[],hold:0,last:0,w:null,pinc
 const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const read=l=>{const ext=[8,12,16,20].map(i=>D(l[i],l[0])>D(l[i-2],l[0])*1.12),bent=[8,12,16,20].map(i=>D(l[i],l[0])<D(l[i-2],l[0])*1.03);
  return{l,s:D(l[0],l[9])||1e-6,ext,nx:ext.filter(Boolean).length,nb:bent.filter(Boolean).length,point:ext[0]&&ext.filter(Boolean).length<=2&&bent.slice(1).filter(Boolean).length>=2}};
+const big=h=>Math.max(h.s,D(h.l[5],h.l[17])*1.25);
+const salty=(h,k=1)=>{const z=big(h),l=h.l;return Math.min(D(l[4],l[8]),D(l[4],l[12]))<z*.7*k&&(l[8].y+l[12].y)/2>(l[5].y+l[9].y)/2+z*.18/k/k&&D(l[8],l[0])>D(l[5],l[0])*1.08/k};
 function sense(step,hands,ms){
  const dt=Math.min(120,ms-(G.last||ms));G.last=ms;const H=hands.map(read);if(!H.length){if(step===5&&ms-(G.heart||-1e9)<700)return Math.min(1,(G.hold+=dt)/380);return 0}
  const near=L=>G.w?[...L].sort((a,b)=>D(a.l[0],G.w)-D(b.l[0],G.w))[0]:L[0],keep=h=>{G.w=h.l[0];return h};
  // salt: finger tips together below the wrist, and moving
- if(step===0){const big=h=>Math.max(h.s,D(h.l[5],h.l[17])*1.25),h=H.find(h=>{const z=big(h),l=h.l;return Math.min(D(l[4],l[8]),D(l[4],l[12]))<z*.7&&(l[8].y+l[12].y)/2>(l[5].y+l[9].y)/2+z*.18&&D(l[8],l[0])>D(l[5],l[0])*1.08});
+ if(step===0){const h=H.find(h=>salty(h));
   if(!h){if(ms-(G.saltAt||0)>700){G.rub=G.hold=0;G.tip=null}return Math.min(.9,G.p||0)*(G.hold?1:0)}
   keep(h);G.saltAt=ms;G.hold+=dt;const q={x:h.l[8].x-h.l[4].x*.5,y:h.l[8].y-h.l[4].y*.5};if(G.tip){const m=D(q,G.tip)/big(h);if(m>.01)G.rub=(G.rub||0)+Math.min(m,.2)}G.tip=q;
-  G.from={x:(h.l[4].x+h.l[8].x)/2,y:Math.max(h.l[4].y,h.l[8].y)};return G.p=Math.min(1,.5*Math.min(1,G.hold/600)+.5*Math.min(1,(G.rub||0)/.55))}
+  return G.p=Math.min(1,.5*Math.min(1,G.hold/600)+.5*Math.min(1,(G.rub||0)/.55))}
  if(step===1||step===3){const P=H.filter(h=>h.point),h=P.length&&near(P);G.path=G.path.filter(p=>ms-p.t<(step===1?2600:1500));
   if(!h){if(!G.path.length||ms-G.path[G.path.length-1].t>450)G.path=[];return G.path.length?G.p||0:G.p=0}
   if(G.w&&D(G.w,h.l[0])>h.s*2)G.path=[];keep(h);G.path.push({x:h.l[8].x,y:h.l[8].y,t:ms});if(G.path.length<4)return G.p=0;
@@ -386,8 +388,15 @@ function camPanel(g){
  if(cam&&S.cam&&cam.videoWidth){g.save();g.translate(VW,0);g.scale(-1,1);g.drawImage(cam,...crop(),0,0,VW,CH);g.restore()}
  else{g.fillStyle='#07170f';g.fillRect(0,0,VW,CH)}
  if(performance.now()-lmAt<350)hands.forEach(l=>skeleton(l,g));g.restore()}
-let grains=[],saltT=0,saltFrom=null;
-function salt(d){if(step===0&&(mode==='learn'||mode==='take')){if(G.from&&performance.now()-G.saltAt<250)saltFrom=G.from;if(saltFrom&&(phase==='play'||performance.now()-(G.saltAt||0)<250)){saltT+=d*150;while(saltT>1){saltT--;grains.push([VW-saltFrom.x*CH+(Math.random()-.5)*50,saltFrom.y*CH+10,(Math.random()-.5)*190,Math.random()*160,2.5+Math.random()*4,1420+Math.random()*250])}}}else saltFrom=null;
+let grains=[],saltT=0,pour=null,grip=null;
+// the salt keeps falling from the finger tips, wherever they go, until the hand stops or the next gesture starts
+function follow(list,ms){
+ if((mode!=='learn'&&mode!=='take')||step>1||(step===1&&(!pour||phase!=='wait'||prog>.12))){pour=null;return}
+ const at=h=>({x:VW-(h.l[4].x+h.l[8].x)/2*CH,y:Math.max(h.l[4].y,h.l[8].y)*CH+10,t:ms}),H=list.map(read).filter(h=>!pour?salty(h):!step||(!h.point&&Math.min(D(h.l[4],h.l[8]),D(h.l[4],h.l[12]))<big(h)*.65&&(h.l[8].y+h.l[12].y)/2>(h.l[5].y+h.l[9].y)/2+big(h)*.2)).map(at);
+ if(H.length)pour=pour?H.sort((a,b)=>D(a,pour)-D(b,pour))[0]:H[0];else if(pour&&ms-pour.t>450)pour=null}
+function salt(d){
+ if(pour&&performance.now()-pour.t<600){const k=1-Math.exp(-d*22),b=grip||pour,x=b.x+(pour.x-b.x)*k,y=b.y+(pour.y-b.y)*k;
+  for(saltT+=d*150;saltT>1;saltT--){const q=Math.random();grains.push([b.x+(x-b.x)*q+(Math.random()-.5)*50,b.y+(y-b.y)*q,(Math.random()-.5)*190,Math.random()*160,2.5+Math.random()*4,1420+Math.random()*250])}grip={x,y}}else grip=null;
  for(const p of grains){p[3]+=1500*d;p[0]+=p[2]*d;p[1]+=p[3]*d}grains=grains.filter(p=>p[1]<p[5])}
 const smooth=x=>x*x*(3-2*x),turned=p=>smooth(c01(p/.45)),nearer=p=>smooth(c01((p-.62)/.38));
 // recorded ending: QR code, the card shuts like a book, rests, opens again on the QR code
@@ -425,7 +434,7 @@ function tick(d,ms){clock+=d;salt(d);room(d);if(mode==='card'){live=Math.min(1,l
 function loop(ms){requestAnimationFrame(loop);tick(Math.min(.1,(ms-last)/1000||0),performance.now());last=ms}
 
 // ---- camera + tracker ----
-function onHands(list,ms){hands=list;if(list.length)lmAt=ms;if(phase==='wait'&&(mode==='learn'||mode==='take')){prog=sense(step,hands,ms);if(prog>=1)fire()}}
+function onHands(list,ms){hands=list;if(list.length)lmAt=ms;follow(list,ms);if(phase==='wait'&&(mode==='learn'||mode==='take')){prog=sense(step,hands,ms);if(prog>=1)fire()}}
 // A phone may load a tracker that then finds nothing, so each one must first find a drawn hand. The first that does, fast enough, is used.
 const TV='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/',MP='https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/';
 function drawHand(x,w,h,poses=[hand([0,0,0,0,0])],at=(a,b)=>[w/2+a*h*.26,h*.78+b*h*.26],z=h*.26,bg=true){if(bg){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#5d6b78');g.addColorStop(1,'#39434d');x.fillStyle=g;x.fillRect(0,0,w,h)}x.lineCap=x.lineJoin='round';
