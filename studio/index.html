@@ -44,6 +44,8 @@ small{font-size:14px;color:#d6e6d9}
 .top{display:grid;grid-template-columns:72px minmax(0,1fr);gap:12px;align-items:center}
 #demo{width:72px;height:72px;background:#1f5a38;border-radius:6px}
 #hint{font-size:15px;min-height:1.5em}#sStep h2{font-size:19px}#sStep{gap:8px!important;padding-bottom:max(12px,env(safe-area-inset-bottom,0px))}
+.lens{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
+#eye{font-size:13px;color:#d6e6d9;font-variant-numeric:tabular-nums}.slim #eye{display:none}
 #sStep.slim{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 14px max(8px,env(safe-area-inset-bottom,0px))}#sStep.slim[hidden]{display:none}
 .slim ol{grid-column:1/-1}.slim .top{grid-template-columns:1fr}.slim #demo,.slim #bar{display:none}.slim .row button{min-height:44px}
 ol{list-style:none;margin:0;padding:0;display:flex;gap:5px}
@@ -70,7 +72,7 @@ li{flex:1;height:5px;border-radius:3px;background:#4f7f64}li.on{background:#ffd9
 <section id="sDoor"><button class="go" id="bDoor" type="button">打開聖誕卡</button></section>
 <section id="sStep" hidden>
 <ol id="dots" aria-hidden="true"></ol>
-<div class="top"><canvas id="demo" width="312" height="312" aria-hidden="true"></canvas><div><h2 id="name"></h2><p id="hint" role="status"></p></div></div>
+<div class="top"><canvas id="demo" width="312" height="312" aria-hidden="true"></canvas><div><h2 id="name"></h2><p id="eye"></p><p id="hint" role="status"></p></div></div>
 <div id="bar"><i></i></div>
 <div class="row"><button id="bForce" type="button">認不到？按這裏</button><button id="bSkip" type="button">跳過練習</button></div>
 </section>
@@ -287,12 +289,12 @@ const D=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const read=l=>{const ext=[8,12,16,20].map(i=>D(l[i],l[0])>D(l[i-2],l[0])*1.12),bent=[8,12,16,20].map(i=>D(l[i],l[0])<D(l[i-2],l[0])*1.03);
  return{l,s:D(l[0],l[9])||1e-6,ext,nx:ext.filter(Boolean).length,nb:bent.filter(Boolean).length,point:ext[0]&&ext.filter(Boolean).length<=2&&bent.slice(1).filter(Boolean).length>=2}};
 function sense(step,hands,ms){
- const dt=Math.min(120,ms-(G.last||ms));G.last=ms;const H=hands.map(read);if(!H.length)return 0;
+ const dt=Math.min(120,ms-(G.last||ms));G.last=ms;const H=hands.map(read);if(!H.length){if(step===5&&ms-(G.heart||-1e9)<700)return Math.min(1,(G.hold+=dt)/380);return 0}
  const near=L=>G.w?[...L].sort((a,b)=>D(a.l[0],G.w)-D(b.l[0],G.w))[0]:L[0],keep=h=>{G.w=h.l[0];return h};
  // salt: finger tips together below the wrist, and moving
- if(step===0){const h=H.find(h=>Math.min(D(h.l[4],h.l[8]),D(h.l[4],h.l[12]))<h.s*.6&&(h.l[8].y+h.l[12].y)/2>h.l[0].y+h.s*.15);
-  if(!h){if(ms-(G.saltAt||0)>450){G.rub=G.hold=0;G.tip=null}return Math.min(.9,G.p||0)*(G.hold?1:0)}
-  keep(h);G.saltAt=ms;G.hold+=dt;const q={x:h.l[8].x-h.l[4].x*.5,y:h.l[8].y-h.l[4].y*.5};if(G.tip){const m=D(q,G.tip)/h.s;if(m>.012)G.rub=(G.rub||0)+Math.min(m,.2)}G.tip=q;
+ if(step===0){const big=h=>Math.max(h.s,D(h.l[5],h.l[17])*1.25),h=H.find(h=>{const z=big(h),l=h.l;return Math.min(D(l[4],l[8]),D(l[4],l[12]))<z*.7&&(l[8].y+l[12].y)/2>(l[5].y+l[9].y)/2+z*.18&&D(l[8],l[0])>D(l[5],l[0])*1.08});
+  if(!h){if(ms-(G.saltAt||0)>700){G.rub=G.hold=0;G.tip=null}return Math.min(.9,G.p||0)*(G.hold?1:0)}
+  keep(h);G.saltAt=ms;G.hold+=dt;const q={x:h.l[8].x-h.l[4].x*.5,y:h.l[8].y-h.l[4].y*.5};if(G.tip){const m=D(q,G.tip)/big(h);if(m>.01)G.rub=(G.rub||0)+Math.min(m,.2)}G.tip=q;
   G.from={x:(h.l[4].x+h.l[8].x)/2,y:Math.max(h.l[4].y,h.l[8].y)};return G.p=Math.min(1,.5*Math.min(1,G.hold/600)+.5*Math.min(1,(G.rub||0)/.55))}
  if(step===1||step===3){const P=H.filter(h=>h.point),h=P.length&&near(P);G.path=G.path.filter(p=>ms-p.t<(step===1?2600:1500));
   if(!h){if(!G.path.length||ms-G.path[G.path.length-1].t>450)G.path=[];return G.path.length?G.p||0:G.p=0}
@@ -307,8 +309,11 @@ function sense(step,hands,ms){
   if(h){keep(h);G.pin+=dt;G.pinch=ms;return Math.min(.6,.2+G.pin/400)}
   if(G.pin>70&&ms-G.pinch<550){const k=near(H);if(D(k.l[4],k.l[12])>k.s*.58)return 1;return .6}
   G.pin=0;return 0}
- if(step===4||step===5){let ok=false;if(H.length>1){const[a,b]=H,z=(a.s+b.s)/2;ok=step===4?a.nx>=4&&b.nx>=4:D(a.l[8],b.l[8])<z*.7&&D(a.l[4],b.l[4])<z*.8&&a.l[8].y+b.l[8].y<a.l[4].y+b.l[4].y-z*.4}
-  G.hold=ok?G.hold+dt:Math.max(0,G.hold-dt);return Math.min(1,G.hold/380+(H.length>1?.1:0))*(G.hold?1:.2)}
+ if(step===4||step===5){let ok=false;if(H.length>1){const[a,b]=H,z=(a.s+b.s)/2;ok=step===4?a.nx>=4&&b.nx>=4:D(a.l[8],b.l[8])<z*.9&&D(a.l[4],b.l[4])<z&&a.l[8].y+b.l[8].y<a.l[4].y+b.l[4].y-z*.4;
+   // touching hands can look like one: remember that both were nearly there
+   if(step===5&&D(a.l[8],b.l[8])<z*1.7&&D(a.l[4],b.l[4])<z*1.8&&a.l[8].y+b.l[8].y<a.l[4].y+b.l[4].y-z*.3)G.heart=ms}
+  else if(step===5&&H.length&&ms-(G.heart||-1e9)<900)ok=true;
+  G.hold=ok?G.hold+dt:Math.max(0,G.hold-dt*.4);return Math.min(1,G.hold/380+(H.length>1?.1:0))*(G.hold?1:.2)}
  const O=H.filter(h=>h.nx>=3);if(!O.length){G.path=[];return 0}const h=near(O);if(G.w&&D(G.w,h.l[0])>h.s*2)G.path=[];keep(h);
  G.path.push({y:h.l[9].y,t:ms});G.path=G.path.filter(p=>ms-p.t<750);return c01((h.l[9].y-Math.min(...G.path.map(p=>p.y)))/(h.s*.8))}
 
@@ -415,30 +420,51 @@ function tick(d,ms){clock+=d;salt(d);room(d);if(mode==='card'){live=Math.min(1,l
  if(phase==='play'&&(mode==='learn'||mode==='take')){const s=STEPS[step];
   if(s.flip){f=Math.min(1,f+d/1.6);if(f>=1&&(tail+=d)>(mode==='take'?9.2:2.2))next()}
   else{const p=T;T=Math.min(s.to,T+d);cue(p,T);if(T>=s.to)next()}}
- if(E&&!$('sStep').hidden){demo(ms/1000);const h=hintText(ms);if($('hint').textContent!==h)$('hint').textContent=h;$('bar').firstChild.style.width=prog*100+'%'}
+ if(E&&!$('sStep').hidden){demo(ms/1000);const h=hintText(ms);if($('hint').textContent!==h)$('hint').textContent=h;const y=!cam||!tracker?'未啟動手勢辨識':`${hands.length?`見到 ${hands.length} 隻手`:'未見到手'} · 每秒 ${Math.round(rate)} 次`;if($('eye').textContent!==y)$('eye').textContent=y;$('bar').firstChild.style.width=prog*100+'%'}
  if(E&&!cv.hidden)frame()}
 function loop(ms){requestAnimationFrame(loop);tick(Math.min(.1,(ms-last)/1000||0),performance.now());last=ms}
 
 // ---- camera + tracker ----
-const MP='https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/';
 function onHands(list,ms){hands=list;if(list.length)lmAt=ms;if(phase==='wait'&&(mode==='learn'||mode==='take')){prog=sense(step,hands,ms);if(prog>=1)fire()}}
-async function openTracker(){
- if(!self.Hands)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=MP+'hands.js';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>no(Error('hands'));document.head.append(s)});
- const h=new Hands({locateFile:x=>MP+x});h.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.6,minTrackingConfidence:.5});
- h.onResults(r=>{const a=VW/CH;onHands((r.multiHandLandmarks||[]).map(p=>p.map(q=>({x:q.x*a,y:q.y}))),performance.now())});
- await h.initialize();return h}
-async function openCam(){const st=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:false});const v=document.createElement('video');v.muted=v.playsInline=true;v.srcObject=st;await v.play();return v}
+// A phone may load a tracker that then finds nothing, so each one must first find a drawn hand. The first that does, fast enough, is used.
+const TV='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.5.0/',MP='https://cdn.jsdelivr.net/npm/@mediapipe/hands@0.4.1675469240/';
+function drawHand(x,w,h,poses=[hand([0,0,0,0,0])],at=(a,b)=>[w/2+a*h*.26,h*.78+b*h*.26],z=h*.26,bg=true){if(bg){const g=x.createLinearGradient(0,0,0,h);g.addColorStop(0,'#5d6b78');g.addColorStop(1,'#39434d');x.fillStyle=g;x.fillRect(0,0,w,h)}x.lineCap=x.lineJoin='round';
+ for(const p of poses){const q=p.map(c=>at(...c)),m=[(q[5][0]+q[17][0])/2,(q[5][1]+q[17][1])/2],L=Math.hypot(q[0][0]-m[0],q[0][1]-m[1])||1,arm=[q[0][0]+(q[0][0]-m[0])/L*z*1.3,q[0][1]+(q[0][1]-m[1])/L*z*1.3];
+  for(const[c,k,d]of[['#a8714f',1.12,0],['#dfa27e',1,-z*.015],['#e9b594',.7,-z*.03]]){x.strokeStyle=x.fillStyle=c;x.lineWidth=z*.42*k;x.beginPath();x.moveTo(q[0][0]+d,q[0][1]);x.lineTo(arm[0]+d,arm[1]);x.stroke();
+   x.beginPath();for(const i of[0,1,5,9,13,17])x.lineTo(q[i][0]+d,q[i][1]);x.closePath();x.lineWidth=z*.3*k;x.fill();x.stroke();for(const l of LINKS){x.lineWidth=z*.2*k;x.beginPath();l.forEach(i=>x.lineTo(q[i][0]+d,q[i][1]));x.stroke()}}
+  x.fillStyle='#f6d3c0';for(const i of[8,12,16,20]){x.beginPath();x.ellipse(q[i][0],q[i][1],z*.05,z*.07,0,0,7);x.fill()}}}
+const ENGINES={
+ async GPU(){return tasks('GPU')},async CPU(){return tasks('CPU')},
+ async basic(){if(!self.Hands)await new Promise((ok,no)=>{const s=document.createElement('script');s.src=MP+'hands.js';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>no(Error('hands'));document.head.append(s)});
+  const h=new Hands({locateFile:x=>MP+x});let out=[];h.setOptions({maxNumHands:2,modelComplexity:1,minDetectionConfidence:.5,minTrackingConfidence:.5});h.onResults(r=>out=r.multiHandLandmarks||[]);await h.initialize();
+  return{find:async c=>{await h.send({image:c});return out},end:()=>h.close()}}};
+let vision=null;
+async function tasks(delegate){const m=await import(TV+'vision_bundle.mjs');vision=vision||await m.FilesetResolver.forVisionTasks(TV+'wasm');
+ const h=await m.HandLandmarker.createFromOptions(vision,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});
+ let t=0;return{find:async c=>h.detectForVideo(c,t=Math.max(t+1,performance.now())).landmarks,end:()=>h.close()}}
+const within=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(Error('slow')),ms))]);
+const failed=new Set();let eng='',rate=0;
+async function openTracker(){const c=document.createElement('canvas');c.width=c.height=512;drawHand(c.getContext('2d'),512,512);const want=hand([0,0,0,0,0])[8];let best=null;const why=[];
+ for(const k of Object.keys(ENGINES)){if(failed.has(k))continue;let e=null;
+  try{e=await within(ENGINES[k](),45000);let good=0,ms=0;for(let i=0;i<6;i++){const t=performance.now(),l=await within(e.find(c),9000);if(i>1)ms+=(performance.now()-t)/4;if(l.length&&Math.hypot(l[0][8].x-(.5+want[0]*.26),l[0][8].y-(.78+want[1]*.26))<.12)good++}
+   why.push(`${k} ${good}/6 ${ms|0}ms`);if(good<3){failed.add(k);e.end();continue}
+   if(!best||ms<best.ms){best?.e.end();best={e,k,ms}}else e.end();if(best.ms<110)break}
+  catch(x){console.warn(k,x);why.push(k+' ✕');failed.add(k);try{e?.end()}catch{}}}
+ log=why.join('，');if(!best)throw Error('no tracker');eng=best.k;return best.e}
+let log='';
+async function openCam(){const st=await navigator.mediaDevices.getUserMedia({video:{width:{ideal:1280},height:{ideal:720},facingMode:'user'},audio:false});const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('playsinline','');v.className='lens';document.body.append(v);v.srcObject=st;await v.play();return v}
 const small=document.createElement('canvas'),sx=small.getContext('2d');
-small.width=640;small.height=Math.round(640*CH/VW);
-const look=()=>{sx.drawImage(cam,...crop(),0,0,640,small.height);return tracker.send({image:small})};
+// the search looks a little above and below the shown picture, so a hand at its edge is still found
+const look=async()=>{const[x,y,w,h]=crop(),H=cam.videoHeight,rh=Math.min(H,w),ry=Math.max(0,Math.min(H-rh,y-(rh-h)/2)),W2=512,H2=Math.round(512*rh/w);if(small.width!==W2||small.height!==H2){small.width=W2;small.height=H2}
+ sx.drawImage(cam,x,ry,w,rh,0,0,W2,H2);const l=await tracker.find(small),a=VW/CH;onHands(l.map(p=>p.map(q=>({x:q.x*a,y:(ry+q.y*rh-y)/h}))),performance.now())};
 // keeps the white lines alive all the time, but leaves room for drawing: slow devices look less often while an effect plays
-let tracking=false;
-async function track(){if(tracking)return;tracking=true;let cost=30;while(cam&&tracker){if(cam.readyState>=2&&/learn|take|count/.test(mode)&&!document.hidden){const t=performance.now();try{await look()}catch(e){console.error(e);tracker=null;break}cost+=(performance.now()-t-cost)*.1}
+let tracking=false,seenAt=0;
+async function track(){if(tracking)return;tracking=true;let cost=30;while(cam&&tracker){if(cam.readyState>=2&&/learn|take|count/.test(mode)&&!document.hidden){const t=performance.now();try{await look()}catch(e){console.error(e);failed.add(eng);tracker=null;try{tracker=await openTracker()}catch{break}}cost+=(performance.now()-t-cost)*.1;rate+=(1000/Math.max(1,t-seenAt)-rate)*.15;seenAt=t}
  await new Promise(r=>setTimeout(r,phase==='play'?Math.min(400,20+cost*1.5):15))}tracking=false}
-const closeCam=()=>{cam?.srcObject.getTracks().forEach(t=>t.stop());cam=null;hands=[]};
+const closeCam=()=>{cam?.srcObject.getTracks().forEach(t=>t.stop());cam?.remove();cam=null;hands=[]};
 $('bStart').onclick=async()=>{const b=$('bStart');b.disabled=true;$('sErr').textContent='';await wake();
  if(!cam)try{b.textContent='等待鏡頭許可…';cam=await openCam()}catch(e){console.warn(e);$('sErr').textContent='打不開鏡頭，會改用按鍵觸發效果。';await new Promise(r=>setTimeout(r,1800))}
- if(cam&&!tracker)try{b.textContent='載入手勢辨識…';tracker=await openTracker();for(let i=0;i<4;i++)await look();track()}catch(e){console.warn(e);tracker=null;$('sErr').textContent='載入不到手勢辨識，會改用按鍵觸發效果。';await new Promise(r=>setTimeout(r,1800))}
+ if(cam&&!tracker)try{b.textContent='載入手勢辨識，約需 10 至 30 秒…';tracker=await openTracker();for(let i=0;i<4;i++)await look();track()}catch(e){console.warn(e);tracker=null;$('sErr').textContent='載入不到手勢辨識，會改用按鍵觸發效果。'+(log?`（${log}）`:'');await new Promise(r=>setTimeout(r,1800))}
  document.fonts?.load('700 40px "Noto Serif TC"','給聖誕快樂'+S.to).catch(()=>{});vid=mime?newId():'';E?.free();E=engine(payload());b.disabled=false;b.textContent='打開鏡頭，開始學';mode='learn';view('sStep');rewind()};
 $('bForce').onclick=e=>{e.currentTarget.blur();fire()};
 addEventListener('keydown',e=>{if(e.code==='Space'&&!$('sStep').hidden&&!/BUTTON|INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();fire()}});

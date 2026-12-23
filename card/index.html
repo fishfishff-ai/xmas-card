@@ -40,6 +40,7 @@ button{font:inherit;font-size:15px;font-weight:700;min-height:46px;padding:8px 1
 #share{width:100%;max-width:340px;margin-top:8px;background:#c4213d;border-color:#c4213d;color:#fff}
 button:disabled{opacity:.6;cursor:default}
 #ar{position:fixed;inset:0;z-index:20;background:#06130c;overflow:hidden}#ar canvas{position:absolute;inset:0;width:100%;height:100%}
+.lens{position:fixed;left:0;top:0;width:2px;height:2px;opacity:.01;pointer-events:none}
 #arAim{position:absolute;left:50%;top:46%;width:min(56vw,40vh);aspect-ratio:1;transform:translate(-50%,-50%);--g:linear-gradient(#f5cf6e,#f5cf6e);background:var(--g) 0 0/34px 5px,var(--g) 0 0/5px 34px,var(--g) 100% 0/34px 5px,var(--g) 100% 0/5px 34px,var(--g) 0 100%/34px 5px,var(--g) 0 100%/5px 34px,var(--g) 100% 100%/34px 5px,var(--g) 100% 100%/5px 34px;background-repeat:no-repeat}
 #arMsg{position:absolute;left:0;right:0;bottom:0;padding:44px 24px calc(80px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(6,19,12,0),rgba(6,19,12,.85) 45%);transition:opacity .9s;pointer-events:none}#arMsg img{display:block;width:min(56%,300px);height:auto;margin:0 auto 6px}#arMsg p{font:700 17px/1.5 "Noto Serif TC","Songti TC",serif;color:#f7f1e3}
 #arSay{position:absolute;left:50%;top:max(22px,env(safe-area-inset-top,0px));transform:translateX(-50%)!important;width:max-content;max-width:86vw;background:rgba(6,19,12,.82);padding:8px 16px;border-radius:6px;font-weight:700}
@@ -399,12 +400,12 @@ function arStep(d,now){const v=ar.v,vw=v.videoWidth,vh=v.videoHeight,W=arBox.cli
 const arFail=e=>({NotAllowedError:'未能使用鏡頭。請在瀏覽器設定允許使用鏡頭，再試一次。',NotFoundError:'找不到鏡頭。請用手機打開這張卡。',NotReadableError:'鏡頭正被其他程式使用。關掉它再試。'}[e.name]||(e.message==='jsqr'?'未能下載 AR 元件。請檢查網絡再試。':'這個瀏覽器用不到鏡頭。請用 Safari 或 Chrome 打開這張卡。'));
 async function arOpen(){if(ar||arBox.dataset.busy)return;arBox.dataset.busy=1;arBox.hidden=false;$('arAim').hidden=true;$('arMsg').classList.add('off');say('正在打開鏡頭…');wake();let st;
  try{if(!navigator.mediaDevices?.getUserMedia)throw Error('none');[st]=await Promise.all([navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}}).then(s=>st=s),loadQR()]);
-  const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=st;await v.play();if(arBox.hidden)throw Error('closed');
+  const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('playsinline','');v.className='lens';document.body.append(v);v.srcObject=st;await v.play();if(arBox.hidden)throw Error('closed');
   ar={v,st,turn:0,raw:null,pose:null,seen:-1e9,size:0,stand:null,goal:0,auto:true,last:0,shot:-1,t0:0,keep:[T,f,goal,az]};
   T=T0;arBox.insertBefore(R.domElement,$('arAim'));root.matrixAutoUpdate=false;root.position.set(0,0,0);root.rotation.set(0,0,0);inner.add(snow);R.clear();
  }catch(e){if(st)st.getTracks().forEach(t=>t.stop());if(!arBox.hidden)say(arFail(e))}
  delete arBox.dataset.busy}
-function arClose(){arBox.hidden=true;if(!ar)return;ar.st.getTracks().forEach(t=>t.stop());[T,f,goal,az]=ar.keep;ar=null;U.uB.value=1;scene.add(snow);root.matrixAutoUpdate=true;root.scale.set(1,1,1);box.append(R.domElement);size()}
+function arClose(){arBox.hidden=true;if(!ar)return;ar.st.getTracks().forEach(t=>t.stop());ar.v.remove();[T,f,goal,az]=ar.keep;ar=null;U.uB.value=1;scene.add(snow);root.matrixAutoUpdate=true;root.scale.set(1,1,1);box.append(R.domElement);size()}
 $('arGo').onclick=$('arGo2').onclick=arOpen;$('arX').onclick=arClose;
 $('arTurn').onclick=()=>{if(ar&&ar.pose){ar.auto=false;ar.goal=ar.goal>.5?0:1}};$('arAgain').onclick=()=>{if(ar){T=T0;ar.t0=0}};
 addEventListener('keydown',e=>{if(e.key==='Escape'&&!arBox.hidden)arClose()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&ar)arClose()});
