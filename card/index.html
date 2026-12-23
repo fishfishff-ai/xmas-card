@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<title>給你的聖誕樹</title>
+<meta name="claude:search" content="A Christmas card to receive on a phone. A folded card opens to show a QR code. White-line hands make gestures on the top half while, below, the code breaks apart into text characters and grows into a glowing 3D ASCII Christmas tree, with a ring of light, fairy lights, gifts, a running white reindeer and chimes, then the greeting appears with a share button. If the sender recorded a hand-gesture video, it plays first. Tap to open, drag to turn the tree. Also known as an animated e-card or QR Christmas tree.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#143d26">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#f6f8fc}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#0b2116 linear-gradient(#06130c,#12301f) no-repeat;color:var(--ink);font:17px/1.6 "Noto Sans TC","PingFang HK",sans-serif;overflow:hidden;text-align:center}
+#stage{--w:min(100vw,56.25vh);--w:min(100vw,56.25dvh);--top:calc(var(--w)*.7037);position:fixed;inset:0;margin:0 auto;width:var(--w);perspective:2400px;perspective-origin:50% 45%}
+/* folded card: this page is its right-hand side; the front turns on the spine at the left, like a book */
+#book{position:absolute;inset:0;transform-style:preserve-3d;transition:transform 1.2s cubic-bezier(.45,0,.3,1)}
+#book.shut{transform:scale(.66)}#book.spread{transform:translateX(23.5%) scale(.47)}
+#leaf{position:absolute;left:0;right:0;top:0;height:var(--top);background:#1a4d2e;overflow:hidden}
+#hand{position:absolute;inset:0;width:100%;height:100%}
+#greet{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:env(safe-area-inset-top,0px) 18px 0;transition:opacity .9s,transform .9s}
+#flap{position:absolute;inset:0;transform-origin:0 50%;transform:rotateY(-180deg);transform-style:preserve-3d;pointer-events:none;visibility:hidden;transition:transform 1.8s cubic-bezier(.45,0,.3,1),visibility 0s 1s}
+.spread #flap{visibility:visible;transition:transform 1.8s cubic-bezier(.45,0,.3,1)}
+.shut #flap{transform:none;visibility:visible;transition:transform 1.2s cubic-bezier(.45,0,.3,1)}
+#flap>*{position:absolute;inset:0;width:100%;height:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+#inside{transform:rotateY(180deg)}
+@media(max-width:385px){.row button{font-size:14px;padding-inline:9px}.row{gap:6px}}
+#c{position:absolute;left:0;right:0;top:var(--top);bottom:0;background:linear-gradient(#1a4d2e,#0f3520 38%,#123d25);touch-action:none;cursor:grab}
+#c canvas{width:100%;height:100%;display:block}
+header,footer{position:fixed;left:0;right:0;padding-inline:20px;pointer-events:none;transition:opacity .9s,transform .9s}
+header{top:0;padding-top:max(26px,env(safe-area-inset-top,0px))}
+footer{bottom:0;padding-bottom:max(20px,env(safe-area-inset-bottom,0px))}
+h1{margin:0}h1 img{display:block;width:64%;height:auto;margin:0 auto}#frost{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lead{font:700 28px/1.3 "Noto Serif TC","Songti TC",serif;color:#f5cf6e}#msg,#from{font-family:"Noto Serif TC","Songti TC",serif;font-weight:700!important;color:#f7f1e3;padding-inline:8%}#from{color:#f5cf6e!important}
+p{margin:0 auto;max-width:22em;overflow-wrap:anywhere;word-break:keep-all;text-wrap:balance}
+#msg{font-size:18px;font-weight:500}#from{margin-top:4px}
+.row{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:14px}
+button{font:inherit;font-size:15px;font-weight:700;min-height:46px;padding:8px 12px;border-radius:6px;border:1.5px solid var(--ink);background:#143d26;color:var(--ink);cursor:pointer;pointer-events:auto}
+[hidden]{display:none!important}
+#film{position:absolute;inset:0;z-index:5;background:#1a4d2e;animation:in .5s}@keyframes in{from{opacity:0}}#film video{position:absolute;left:0;top:0;width:100%;aspect-ratio:9/16}
+#skip{position:absolute;right:16px;bottom:max(16px,env(safe-area-inset-bottom,0px));background:rgba(16,52,32,.9)}
+#share{width:100%;max-width:340px;margin-top:8px;background:#c4213d;border-color:#c4213d;color:#fff}
+button:disabled{opacity:.6;cursor:default}
+#ar{position:fixed;inset:0;z-index:20;background:#06130c;overflow:hidden}#ar canvas{position:absolute;inset:0;width:100%;height:100%}
+#arAim{position:absolute;left:50%;top:46%;width:min(56vw,40vh);aspect-ratio:1;transform:translate(-50%,-50%);--g:linear-gradient(#f5cf6e,#f5cf6e);background:var(--g) 0 0/34px 5px,var(--g) 0 0/5px 34px,var(--g) 100% 0/34px 5px,var(--g) 100% 0/5px 34px,var(--g) 0 100%/34px 5px,var(--g) 0 100%/5px 34px,var(--g) 100% 100%/34px 5px,var(--g) 100% 100%/5px 34px;background-repeat:no-repeat}
+#arMsg{position:absolute;left:0;right:0;bottom:0;padding:44px 24px calc(80px + env(safe-area-inset-bottom,0px));background:linear-gradient(rgba(6,19,12,0),rgba(6,19,12,.85) 45%);transition:opacity .9s;pointer-events:none}#arMsg img{display:block;width:min(56%,300px);height:auto;margin:0 auto 6px}#arMsg p{font:700 17px/1.5 "Noto Serif TC","Songti TC",serif;color:#f7f1e3}
+#arSay{position:absolute;left:50%;top:max(22px,env(safe-area-inset-top,0px));transform:translateX(-50%)!important;width:max-content;max-width:86vw;background:rgba(6,19,12,.82);padding:8px 16px;border-radius:6px;font-weight:700}
+#arBar{position:absolute;left:12px;right:12px;bottom:max(18px,env(safe-area-inset-bottom,0px));margin:0}
+.two{display:flex;justify-content:center;gap:8px;max-width:360px;margin:8px auto 0}.two button{flex:1 1 auto;width:auto!important;margin:0!important;white-space:nowrap}
+#arGo{font-size:17px;min-height:56px}#arGo,#arGo2{border-color:#f5cf6e;color:#f5cf6e}
+#open{font-size:19px;min-height:56px;padding:10px 24px;background:#c4213d;border-color:#c4213d;color:#fff}
+:focus-visible{outline:3px solid #ffd98a;outline-offset:2px}
+.off{opacity:0;transform:translateY(10px);visibility:hidden;transition:opacity .3s,transform .3s,visibility 0s .3s}
+@media(prefers-reduced-motion:reduce){header,footer,.off,#greet,#book,#leaf,.shut #leaf,#flap,.shut #flap{transition:none}#film{animation:none}}
+</style></head><body>
+<div id="stage"><div id="book" class="shut">
+<div id="c"></div>
+<div id="leaf"><canvas id="hand" aria-hidden="true"></canvas><div id="greet" class="off"><h1><img src="title.webp" alt="Wishing You a Merry Christmas" width="761" height="204"></h1><p id="msg"></p><p id="from"></p></div></div>
+<canvas id="frost" aria-hidden="true"></canvas>
+<div id="flap"><canvas id="cover"></canvas><canvas id="inside"></canvas></div>
+</div>
+<div id="film" hidden><video id="v" playsinline preload="auto"></video><button id="skip" type="button">跳過影片</button></div></div>
+<header id="h0"><p id="to"></p><p id="lead">你收到一張聖誕卡</p></header>
+<footer id="f0"><div class="two"><button id="open" type="button">打開聖誕卡</button><button id="arGo" type="button">AR 立體樹</button></div></footer>
+<footer id="fs" class="off"><button id="skip2" type="button">跳過</button></footer>
+<footer id="f1" class="off">
+<div class="row"><button id="again" type="button">再看一次</button><button id="flip" type="button">變回 QR</button><button id="shut" type="button">合上</button><button id="snd" type="button" aria-pressed="true">聲音：開</button></div>
+<div class="two"><button id="arGo2" type="button">AR 立體樹</button><button id="share" type="button">分享聖誕卡</button></div></footer>
+<div id="ar" hidden role="dialog" aria-label="AR 立體聖誕樹"><canvas id="arBack"></canvas><div id="arAim" hidden></div>
+<div id="arMsg" class="off"><img src="title.webp" alt="Wishing You a Merry Christmas" width="761" height="204"><p></p></div>
+<p id="arSay" role="status"></p>
+<div class="row" id="arBar"><button id="arTurn" type="button">直立／平放</button><button id="arAgain" type="button">再看一次</button><button id="arX" type="button">離開 AR</button></div></div>
+<script>
+// ===== 改這裏就可以換成另一張卡 =====
+const CARD={
+ to:'你',
+ msg:'聖誕快樂！願你新一年平安、順利、日日開心。',
+ from:'',
+ video:'',   // 影片編號，檔案放在 card/v/編號.mp4
+ url:/^https:/.test(location.href)?location.href.split(/[?#]/)[0]:''   // 這一頁的公開網址，印在實體卡上的 QR 也用它
+};
+// 連結 # 後面帶着收件人、祝福語和署名（由錄影頁產生）
+if(location.hash.length>4)try{
+ const b=atob(location.hash.slice(1).replace(/-/g,'+').replace(/_/g,'/')),t=new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(b,c=>c.charCodeAt(0))).split('\u001f');
+ if(t.length===3||t.length===4){[CARD.to,CARD.msg,CARD.from]=t.map((x,i)=>x.slice(0,[20,60,20][i]));CARD.url=location.href;if(/^[a-z0-9]{6}$/.test(t[3]||''))CARD.video=t[3]}
+}catch{}
+addEventListener('hashchange',()=>location.reload());
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),box=$('c'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+$('to').textContent=CARD.to?`給${CARD.to}`:'';$('msg').textContent=CARD.msg;$('arMsg').lastElementChild.textContent=CARD.msg+(CARD.from?` — ${CARD.from}`:'');$('from').textContent=CARD.from?`— ${CARD.from}`:'';
+$('share').onclick=async()=>{const url=CARD.url||location.href,b=$('share');
+ if(navigator.share)try{await navigator.share({title:'Merry Christmas',text:'送你一張聖誕卡',url});return}catch(e){if(e.name==='AbortError')return}
+ try{await navigator.clipboard.writeText(url);b.textContent='已複製連結'}catch{b.textContent='未能分享，請複製網址'}setTimeout(()=>b.textContent='分享聖誕卡',2500)};
+const show=k=>{for(const i of['h0','f0'])$(i).classList.toggle('off',k!=='start');for(const i of['greet','f1'])$(i).classList.toggle('off',k!=='end'&&!(i==='greet'&&k==='open'));$('fs').classList.toggle('off',k!=='hands')};
+// front of the card: card/cover.webp, a tall picture. The plain bands above and below the tree (rows 396-876 and 1732-2212) give way to fit the page.
+// card pictures (folder card/): tall pictures whose plain bands above and below the tree (rows 396-876 and 1732-2212) give way to fit the page
+const art=new Image(),inner2=new Image(),frost=new Image(),title=new Image(),SERIF='"Noto Serif TC","Songti TC",serif';
+function tall(x,img,w,h){const k=w/1162,cut=Math.max(0,Math.min(470,(2552-h/k)/2)),a=636-cut/2,b=636+cut/2,c=1972-cut/2,d=1972+cut/2;let y=0;
+ if(img.naturalWidth)for(const[p,q]of[[0,a],[b,c],[d,2552]]){x.drawImage(img,0,p,1162,q-p,0,y,w,(q-p)*k+(img===frost?0:1));y+=(q-p)*k}return[k,cut]}
+const ink=(x,s,px,c,X,Y,max)=>{x.textAlign='center';x.textBaseline='middle';x.fillStyle=c;x.font=`700 ${px}px ${SERIF}`;x.fillText(s,X,Y,max)};
+function cover(x,w,h,to){x.fillStyle='#1a4d2e';x.fillRect(0,0,w,h);const[k,cut]=tall(x,art,w,h);if(to)ink(x,'給'+to,84*k,'#f7f1e3',w/2,(360+(480-cut)*.22)*k,w*.5)}
+// left page: the same green, frost and ornaments, with the name where the cover has its tree
+function inside(x,w,h,to){x.fillStyle='#1a4d2e';x.fillRect(0,0,w,h);const[k,cut]=tall(x,inner2,w,h),y=(1300-cut)*k;
+ if(to){ink(x,'給'+to,112*k,'#f7f1e3',w/2,y-70*k,w*.54);ink(x,'聖誕快樂',84*k,'#f5cf6e',w/2,y+70*k,w*.54)}else ink(x,'聖誕快樂',120*k,'#f5cf6e',w/2,y,w*.54);
+ const sh=x.createLinearGradient(w*.88,0,w,0);sh.addColorStop(0,'rgba(0,20,8,0)');sh.addColorStop(1,'rgba(0,20,8,.45)');x.fillStyle=sh;x.fillRect(0,0,w,h)}
+const paper=()=>{for(const[i,fn]of[['cover',cover],['inside',inside]]){const c=$(i),d=Math.min(devicePixelRatio||1,2);if(!c.clientWidth)continue;c.width=c.clientWidth*d;c.height=c.clientHeight*d;fn(c.getContext('2d'),c.width,c.height,CARD.to)}};
+for(const a of[art,inner2,frost])a.onload=()=>{paper();icing()};art.src='cover.webp';inner2.src='inside.webp';frost.src='frame.webp';
+function icing(){const c=$('frost'),d=Math.min(devicePixelRatio||1,2),w=c.clientWidth,h=c.clientHeight;if(w&&h){c.width=w*d;c.height=h*d;tall(c.getContext('2d'),frost,c.width,c.height)}}addEventListener('resize',icing);paper();addEventListener('resize',paper);Promise.all([document.fonts.load('700 40px "Noto Serif TC"','給'+CARD.to)]).then(paper,()=>{});
+const store=(mode,fn)=>new Promise((ok,no)=>{const q=indexedDB.open('xmas-card-video',1);q.onupgradeneeded=()=>q.result.createObjectStore('v');q.onerror=()=>no(q.error);q.onsuccess=()=>{const t=q.result.transaction('v',mode),o=fn(t.objectStore('v'));t.oncomplete=()=>{q.result.close();ok(o.result)};t.onerror=()=>no(t.error)}});
+// the sender's video: from this browser (preview) or from v/<id>.mp4 beside this page
+const film=(async()=>{if(!CARD.video)return false;const v=$('v');
+ try{const b=await store('readonly',o=>o.get(CARD.video));if(b){v.src=URL.createObjectURL(b);return true}}catch{}
+ for(const x of['mp4','webm'])try{const q=await fetch(`v/${CARD.video}.${x}`,{method:'HEAD'});if(q.ok){v.src=`v/${CARD.video}.${x}`;return true}}catch{}
+ return false})();
+let hasFilm=false;if(CARD.video){$('open').disabled=true;$('open').textContent='準備中…';Promise.race([film,new Promise(r=>setTimeout(()=>r(false),6000))]).then(x=>{hasFilm=x;$('open').disabled=false;$('open').textContent='打開聖誕卡'})}
+try{
+qrcode.stringToBytes=s=>[...new TextEncoder().encode(s)];
+const R=new THREE.WebGLRenderer({antialias:true,alpha:true});box.append(R.domElement);
+const scene=new THREE.Scene(),cam=new THREE.OrthographicCamera(-1,1,1,-1,-500,500),root=new THREE.Group(),inner=new THREE.Group();root.add(inner);scene.add(root);
+const q=qrcode(0,'M');q.addData(CARD.url||CARD.msg||'Merry Christmas');q.make();
+const n=q.getModuleCount(),H=n*1.1,rad=n*.37,y0=n*.1,TIERS=6;
+const U={uF:{value:1},uT:{value:0},uGrow:{value:0},uLit:{value:0},uH:{value:H},uR:{value:rad},uGift:{value:new THREE.Vector3()},uB:{value:1}};
+// iK: x tree box, y light phase (-1 none), z gift index (-1 none), w 1 = foliage over a light module, gone in the QR view
+const mat=new THREE.ShaderMaterial({uniforms:U,vertexShader:`
+attribute vec3 iP,iZ,iA,iB;attribute vec4 iK;uniform float uB,uF,uT,uGrow,uLit,uH,uR;uniform vec3 uGift;varying vec3 c;
+void main(){float h=iP.y/uH,s=mix(1.,smoothstep(0.,.07,uGrow*1.1-h),iK.x);
+if(iK.z>=0.)s*=iK.z<.5?uGift.x:iK.z<1.5?uGift.y:uGift.z;
+s=mix(s,1.-iK.w,uF);
+float l=normal.y>.5?1.:abs(normal.x)>.5?.84:.7;
+vec3 w=mat3(modelMatrix)*vec3(iP.x,0.,iP.z);l*=mix(1.,clamp(.8-.55*w.x/uR,.46,1.25),iK.x);
+vec3 a=iA;
+if(iK.y>=0.){float p=1.-h,on=p+fract((atan(iP.z,iP.x)/6.28318-4.*p)*2.)/8.,d=uLit-on;
+a=mix(vec3(.07,.27,.18)*l,a*(.82+.18*sin(uT*2.6+iK.y)),smoothstep(0.,.02,d))+vec3(.9)*step(0.,d)*exp(-max(d,0.)*22.);l=1.;}
+c=mix(min(a*l*uB,vec3(1.)),iB,uF);gl_Position=projectionMatrix*modelViewMatrix*vec4(iP+position*iZ*s*mix(1.,min(1.,.5/iZ.x),uF*iK.x),1.);}`,
+fragmentShader:'varying vec3 c;void main(){gl_FragColor=vec4(c,1.);}'});
+{ // build
+ let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=a=>a[rnd()*a.length|0],tmp=new THREE.Color();
+ const P=[],Z=[],A=[],B=[],K=[],rgb=(h,m=1)=>{tmp.set(h);return[tmp.r*m,tmp.g*m,tmp.b*m]};
+ const add=(x,y,z,w,t,a,b,k=0,tw=-1,gi=-1,gone=0)=>{P.push(x,y,z);Z.push(w,t,w);A.push(...a);B.push(...b);K.push(k,tw,gi,gone)};
+ const RAIN=['#ff6fc8','#b58cff','#6f9cff','#5fd8f5','#6ff0c0','#ffe08a','#ffbf5a','#ffe08a','#6ff0c0','#5fd8f5','#6f9cff','#b58cff'],LEAF=['#22b866','#12a05c','#3fd37c','#0fae86','#86d94a'],BALL=['#ff2f4f','#ffc12e','#2fa8ff','#ff5fc0','#ff7a1f','#a566ff','#19e0d0','#fff3d6'],WHITE=rgb('#ffffff'),DARK=['#0b4a2c','#0a3d25','#0f5533'].map(h=>rgb(h)),RED=rgb('#8f1024');
+ const c=(n-1)/2;add(0,-.8,0,n+8,1.6,rgb('#3b7a59'),WHITE);
+ // baubles hang on the outside of each tier; every small box near one takes its colour
+ const wide=(u,t,an,ti)=>rad*(1-u*.97)*(1.18-.5*t)*(1+.07*Math.sin(an*(12-ti)+ti*2))+.3,balls=[],BR=n*.062;
+ for(let ti=0;ti<TIERS;ti++)for(let j=0,m=8-ti;j<m;j++){const t=.3+.34*(j%2),u=(ti+t)/TIERS,a=(j+ti*.37)/m*6.2832,w=wide(u,t,a,ti);balls.push([Math.cos(a)*w,y0+u*(H-y0),Math.sin(a)*w,rgb(BALL[(j*3+ti*5)%8]),rnd()*6.28,BR*(1-u*.35)])}
+ for(let r=0;r<n;r++)for(let k=0;k<n;k++){
+  const on=q.isDark(r,k),x=k-c,z=r-c,fr=r<8?r:r>=n-8?r-n+7:-9,fk=k<8?k:k>=n-8?k-n+7:-9,corner=fr>-9&&fk>-9&&!(r>=n-8&&k>=n-8);
+  const b=on?(rnd()<.16?RED:pick(DARK)):WHITE;
+  if(corner){if(!on)continue;
+   if(fr>1&&fr<5&&fk>1&&fk<5){const rib=fr===3||fk===3,i=r<8?(k<8?0:1):2,body=['#e2304a','#2f8dff','#a84bf0'][i];for(let j=0;j<3;j++)add(x,j+.5,z,1,1,rgb(rib?'#ffe08a':body),RED,0,-1,i)}
+   else add(x,.5,z,1,1,rgb((r+k)%2?'#ff4a5e':'#f3fff8'),b);
+   continue}
+  if(on)add(x,.06,z,1,.12,rgb('#d8b965'),b);
+  for(let sx=-.25;sx<.5;sx+=.5)for(let sz=-.25;sz<.5;sz+=.5){
+   const X=x+sx,ZZ=z+sz,d=Math.hypot(X,ZZ),an=Math.atan2(ZZ,X);
+   for(let y=y0+rnd()*.3;y<H;y+=.62){const u=(y-y0)/(H-y0),tt=u*TIERS,ti=tt|0,t=tt%1,lobes=12-ti;
+    const w=rad*(1-u*.97)*(1.18-.5*t)*(1+.07*Math.sin(an*lobes+ti*2))+.3;
+    if(d>w||d<w-2.6)continue;
+    let ball=null,bd=9;if(d>w-1.6)for(const o of balls){const q=Math.hypot(X-o[0],y-o[1],ZZ-o[2])/o[5];if(q<1&&q<bd){ball=o;bd=q}}
+    if(ball){const l=1.12-.55*bd+(y>ball[1]?.12:-.1);add(X,y,ZZ,.62,.66,ball[3].map(c=>c*l+(bd<.4&&y>ball[1]?.25:0)),b,1,ball[4],-1,on?0:1);continue}
+    const edge=d>w-1,rim=edge&&t<.17,v=rnd();
+    if(rim&&v<.3)add(X,y,ZZ,.5,.6,rgb(RAIN[((an/6.2832+1)*24|0)%12]),b,1,rnd()*6.28,-1,on?0:1);
+    else if(edge&&v>.985)add(X,y,ZZ,.7,.7,rgb('#ffe08a'),b,1,rnd()*6.28,-1,on?0:1);
+    else{const m=(1.2-.85*t)*(edge?1.05:.6);add(X,y,ZZ,.5,.6,edge&&t<.4&&Math.sin(an*lobes)>.45&&v<.5?rgb('#eef7f2',.95):rgb(LEAF[(ti*2+(rnd()*3|0))%5],m*1.06),b,1,-1,-1,on?0:1)}
+   }}}
+ const g=new THREE.InstancedBufferGeometry(),bx=new THREE.BoxGeometry(1,1,1);g.index=bx.index;g.attributes.position=bx.attributes.position;g.attributes.normal=bx.attributes.normal;
+ const at=(k,a,s)=>g.setAttribute(k,new THREE.InstancedBufferAttribute(new Float32Array(a),s));
+ at('iP',P,3);at('iZ',Z,3);at('iA',A,3);at('iB',B,3);at('iK',K,4);g.instanceCount=P.length/3;
+ const mesh=new THREE.Mesh(g,mat);mesh.frustumCulled=false;inner.add(mesh);
+}
+const star=(()=>{const s=new THREE.Shape();for(let i=0;i<10;i++){const a=i*Math.PI/5+Math.PI/2,r=i%2?.45:1;s[i?'lineTo':'moveTo'](Math.cos(a)*r,Math.sin(a)*r)}
+ const g=new THREE.ExtrudeGeometry(s,{depth:.3,bevelEnabled:false});g.translate(0,0,-.15);
+ return new THREE.Mesh(g,[new THREE.MeshBasicMaterial({color:'#ffd35c'}),new THREE.MeshBasicMaterial({color:'#d99a1c'})])})();
+const flat=c=>new THREE.MeshBasicMaterial({color:c}),trunk=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),flat('#7a4a30'));inner.add(star,trunk);
+// reindeer, 1 unit tall, facing +x
+const deer=new THREE.Group(),legs=[];inner.add(deer);{
+ const part=(x,y,z,w,h,d,c,rot=0,to=deer)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),flat(c));m.position.set(x,y,z);m.rotation.z=rot;to.add(m);return m};
+ part(0,.5,0,.52,.2,.18,'#ffffff');part(.27,.66,0,.13,.34,.12,'#ffffff',-.5);part(.42,.82,0,.26,.13,.13,'#ffffff',-.15);part(.56,.8,0,.06,.07,.08,'#ff3048');
+ part(-.29,.6,0,.12,.07,.07,'#ffffff',-.6);
+ for(const z of[-.05,.05]){part(.32,1,z*1.4,.035,.28,.035,'#ffe08a',.25);part(.25,1.08,z*2.4,.16,.035,.035,'#ffe08a',-.5);part(.39,1.05,z*2.4,.13,.035,.035,'#ffe08a',.6)}
+ [[.2,-.06,0],[.2,.06,2.6],[-.2,-.06,3.1],[-.2,.06,5.6]].forEach(([x,z,p])=>{const g=new THREE.Group();g.position.set(x,.44,z);part(0,-.12,0,.065,.26,.06,'#dfe8f5',0,g);const k=new THREE.Group();k.position.y=-.23;part(0,-.1,0,.05,.22,.05,'#dfe8f5',0,k);g.add(k);deer.add(g);legs.push([g,k,p])})}
+const NS=130,sp=new Float32Array(NS*3),sg=new THREE.BufferGeometry();sg.setAttribute('position',new THREE.BufferAttribute(sp,3));
+const flakes=Array.from({length:NS},()=>[Math.random()*2-1,Math.random(),.03+Math.random()*.05,Math.random()*6]);
+const snow=new THREE.Points(sg,new THREE.PointsMaterial({color:'#e6f3ea',size:4,sizeAttenuation:false,transparent:true}));snow.frustumCulled=false;scene.add(snow);
+// ---- character look: scene -> small target -> glyph atlas ----
+const GL=' .:-+=*%#@',at=document.createElement('canvas'),tx=new THREE.CanvasTexture(at);tx.minFilter=tx.magFilter=THREE.NearestFilter;tx.generateMipmaps=false;let gw=0,gh=0;
+function glyphs(h){if(h===gh)return;gh=h;gw=Math.round(h*.6);at.width=GL.length*gw;at.height=h;const x=at.getContext('2d');x.fillStyle='#000';x.fillRect(0,0,at.width,h);x.fillStyle='#fff';x.font=`bold ${h}px Menlo,Consolas,"DejaVu Sans Mono",monospace`;x.textAlign='center';x.textBaseline='middle';[...GL].forEach((c,i)=>x.fillText(c,(i+.5)*gw,h*.53));tx.dispose();tx.needsUpdate=true}
+const near={minFilter:THREE.NearestFilter,magFilter:THREE.NearestFilter},lo=new THREE.WebGLRenderTarget(8,8,near),hi=new THREE.WebGLRenderTarget(8,8,near);
+const PU={tL:{value:lo.texture},tH:{value:hi.texture},tA:{value:tx},gr:{value:new THREE.Vector2()},x:{value:0}};
+const post=new THREE.Scene(),pc=new THREE.Camera(),quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:PU,blending:THREE.NoBlending,depthTest:false,depthWrite:false,
+vertexShader:'varying vec2 v;void main(){v=uv;gl_Position=vec4(position.xy,0.,1.);}',
+fragmentShader:`varying vec2 v;uniform sampler2D tL,tH,tA;uniform vec2 gr;uniform float x;
+void main(){vec2 g=v*gr,q=fract(g),o=floor(g);vec4 c=vec4(0.);
+for(int j=0;j<4;j++){vec2 d=vec2(j==1||j==3?.75:.25,j>1?.75:.25);c+=texture2D(tL,(o+d)/gr);}
+c.rgb/=max(c.a,1.);c.a*=.25;c.rgb=clamp(mix(vec3(dot(c.rgb,vec3(.3,.59,.11))),c.rgb,1.3),0.,1.);
+float m=max(c.r,max(c.g,c.b)),i=c.a<.2?0.:floor(clamp(m,0.,.99)*9.)+1.;
+float k=texture2D(tA,vec2((i+q.x)/10.,q.y)).r,p=c.a<.3?0.:.6;gl_FragColor=mix(vec4(min(c.rgb*1.45+.03,1.)*max(k,p),c.a<.3?k:max(k,.92)),texture2D(tH,v),x);}`}));
+quad.frustumCulled=false;post.add(quad);
+const buf=new THREE.Vector2();
+function paint(e){const pr=R.getPixelRatio(),pts=k=>{snow.material.size=4*k;fxm.size=5*k};
+ if(e>=1){pts(1);R.render(scene,cam);return}
+ R.getDrawingBufferSize(buf);glyphs(Math.max(7,Math.round(buf.y/124)));const cols=buf.x/gw,rows=buf.y/gh;
+ lo.setSize(Math.round(cols*2),Math.round(rows*2));PU.gr.value.set(cols,rows);PU.x.value=c01((e-.75)/.25);
+ snow.material.size=1/pr;fxm.size=2.4/pr;R.setRenderTarget(lo);R.clear();R.render(scene,cam);
+ if(e>.75){hi.setSize(buf.x,buf.y);pts(1);R.setRenderTarget(hi);R.clear();R.render(scene,cam)}
+ R.setRenderTarget(null);R.render(post,pc)}
+// ---- opening: QR breaks up -1.5-0, grow 0.3-3.6, star 3.6, comets 4.1-6.7, gifts 6.7, reindeer 7.9, greeting 9.4 ----
+const T0=-1.5,GREET=9.4,END=10,c01=x=>Math.max(0,Math.min(1,x)),back=x=>x<=0?0:x>=1?1:1+2.7*(x-1)**3+1.7*(x-1)**2;
+const NF=300,fp=new Float32Array(NF*3),fc=new Float32Array(NF*3),fg=new THREE.BufferGeometry();
+fg.setAttribute('position',new THREE.BufferAttribute(fp,3));fg.setAttribute('color',new THREE.BufferAttribute(fc,3));
+const fxm=new THREE.PointsMaterial({size:5,sizeAttenuation:false,vertexColors:true}),fx=new THREE.Points(fg,fxm);fx.frustumCulled=false;inner.add(fx);
+const hue=new THREE.Color(),radAt=h=>rad*1.2*(1-h)+1.5;
+function opening(T){
+ const g=c01((T-.3)/3.3),G=g*g*(3-2*g),p=(T-4.1)/2.6;
+ U.uGrow.value=T>=END?2:G*1.02;U.uLit.value=T>=END?9:p*1.15;
+ U.uGift.value.set(back((T-6.7)/.45),back((T-6.95)/.45),back((T-7.2)/.45));
+ fx.visible=T<6.9;if(!fx.visible)return;
+ let i=0;const dot=(x,y,z,h,l)=>{fp[i*3]=x;fp[i*3+1]=y;fp[i*3+2]=z;hue.setHSL(((h%1)+1)%1,.95,l);hue.toArray(fc,i*3);i++};
+ if(g>0&&g<1){const h=c01(G*1.1);for(let k=0;k<150;k++){const o=k%3,a=k/150*6.283-T*2,rr=(radAt(h)*(1+o*.13))+o;dot(Math.cos(a)*rr,h*H-o*.5,Math.sin(a)*rr,.78+.35*Math.abs(((k/150+T*.2)%1)*2-1),o?.7:.95)}
+  for(let k=0;k<60;k++){const b=(k*.618+T*.9)%1,a=k*2.4,rr=radAt(h)*(1+b*.9);dot(Math.cos(a)*rr,h*H+n*.12*b-n*.3*b*b,Math.sin(a)*rr,.1+k*.017,.75)}}
+ if(p>0&&p<1.05)for(let s=0;s<2;s++)for(let k=0;k<140;k++){const b=k/140,q=p-b*.16;if(q<0||q>1)continue;const a=q*8*Math.PI+s*Math.PI,rr=radAt(1-q)*1.08,j=b*n*.05;
+  dot(Math.cos(a)*rr+Math.sin(k*7)*j,(1-q)*H-b*b*n*.08+Math.cos(k*5)*j,Math.sin(a)*rr+Math.sin(k*3)*j,.8+b*.6+s*.4,.95-b*.35)}
+ fg.setDrawRange(0,i);fg.attributes.position.needsUpdate=fg.attributes.color.needsUpdate=true}
+
+// ---- sound, synthesised ----
+let ac=null,bus=null,out=null,mute=false;
+function wake(){if(mute)return;const A=self.AudioContext||self.webkitAudioContext;if(!A)return;
+ if(!ac){ac=new A();bus=ac.createGain();out=ac.createGain();const dry=ac.createGain(),wet=ac.createGain(),cv=ac.createConvolver(),cp=ac.createDynamicsCompressor(),len=ac.sampleRate*2.2|0,ir=ac.createBuffer(2,len,ac.sampleRate);
+  for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len)**3}
+  cv.buffer=ir;dry.gain.value=.8;wet.gain.value=.3;bus.connect(dry);bus.connect(cv);cv.connect(wet);dry.connect(cp);wet.connect(cp);cp.connect(out);out.connect(ac.destination)}
+ return ac.resume().catch(()=>{})}
+const pitch=i=>523.25*2**(Math.floor(i/5)+[0,2,4,7,9][((i%5)+5)%5]/12);
+function bell(i,v=.12,pan=0,dur=1.4,when=0){if(!ac||mute||ac.state!=='running')return;const t=ac.currentTime+when,g=ac.createGain(),p=ac.createStereoPanner();p.pan.value=pan;
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0001,t+dur);g.connect(p);p.connect(bus);
+ [[1,1],[2.76,.2],[5.4,.07]].forEach(([m,a])=>{const o=ac.createOscillator(),q=ac.createGain();o.frequency.value=pitch(i)*m;q.gain.value=a;o.connect(q);q.connect(g);o.start(t);o.stop(t+dur+.05)})}
+
+const CUES=[...[9,7,5,4,2,0].map((k,i)=>[-1.35+i*.17,()=>bell(k,.07,(2.5-i)*.25,1.2)]),[.05,()=>bell(-5,.2,0,2.4)],
+ ...Array.from({length:26},(_,i)=>[.4+i*.12,()=>bell((i*3%7)+(i/4|0),.05,Math.sin(i*2.1)*.7,1)]),
+ ...[5,7,9,10,12].map((k,i)=>[3.6+i*.07,()=>bell(k,.09,(i-2)*.3,2)]),
+ ...Array.from({length:22},(_,i)=>[4.15+i*.115,()=>bell(14-(i*.75|0),.07,i%2?.8:-.8,1)]),
+ ...[4,6,8].map((k,i)=>[6.72+i*.25,()=>bell(k,.13,(i-1)*.5,1.2)]),
+ ...Array.from({length:9},(_,i)=>[7.95+i*.16,()=>{bell(13,.045,(i-4)*.2,.3);bell(15,.03,(i-4)*.2,.25)}]),
+ ...[0,2,3,5].map((k,i)=>[GREET,()=>bell(k-5,.09,(i-1.5)*.4,3.4)])];
+const cue=(a,b)=>{for(const[t,f]of CUES)if(t>a&&t<=b)f()};
+const ease=x=>x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2;
+function hand(curl,heart=0){
+ const p=[[0,0],[-.25,-.25],[-.45,-.48],[-.62,-.7],[-.76,-.92]],th=curl[0];
+ [[-.42,-.5],[-.3,-.68],[-.08,-.7]].forEach((q,i)=>{const o=p[2+i];o[0]+=(q[0]-o[0])*th;o[1]+=(q[1]-o[1])*th});
+ [[-.27,-.95,-.12,.88],[0,-1,0,.98],[.23,-.95,.1,.9],[.43,-.82,.22,.7]].forEach(([x,y,dx,L],i)=>{const c=curl[i+1];
+  for(const[a,b]of[[0,0],[.45,.32],[.75,.2],[1,-.42]]){const k=a+(b-a)*c;p.push([x+dx*k*L,y-k*L])}});
+ if(heart){const m=(i,x,y)=>{p[i][0]+=(x-p[i][0])*heart;p[i][1]+=(y-p[i][1])*heart};m(3,-.5,-.95);m(4,-.36,-1.3);m(6,-.34,-1.25);m(7,-.42,-1.42);m(8,-.46,-1.36)}
+ return p}
+const mix=(a,b,k)=>a+(b-a)*k,wob=(t,a,b)=>c01((t-a)/(b-a));
+const put=(p,x=0,y=0,z=1)=>p.map(([a,b])=>[a*z+x,b*z+y]),mirror=p=>p.map(([a,b])=>[-a,b]),pull=(p,i,x,y,k)=>{p[i][0]=mix(p[i][0],x,k);p[i][1]=mix(p[i][1],y,k)};
+function heartHand(){const a=.95,c=Math.cos(a),q=Math.sin(a),p=mirror(hand([0,.12,.12,.15,.2])).map(([x,y])=>[x*c-y*q,x*q+y*c]);
+ const o=p.map(([x,y])=>[x*.62-1.02,y*.62+.2]);for(const[i,x,y]of[[3,-.24,.42],[4,-.04,.56],[6,-.4,-.62],[7,-.16,-.6],[8,-.04,-.38],[10,-.42,-.72],[11,-.17,-.7],[12,-.05,-.46]]){o[i]=[x,y]}return o}
+// pose(t) gives the hands of the demo, in palm lengths, centred on 0,-.6
+const STEPS=[
+ {n:'撒鹽',h:'撒鹽',from:-1.2,to:.3,
+  pose(t){const p=hand([.1,.3,.25,.35,.45]),k=Math.sin(t*13)*.07;[[4,-.16+k,-1.3],[3,-.42,-1],[7,-.24,-1.32],[8,-.12-k,-1.42],[11,-.04,-1.42],[12,-.04-k,-1.48],[15,.12,-1.32],[16,.08-k,-1.4]].forEach(([i,x,y])=>pull(p,i,x,y,1));return[put(p.map(([x,y])=>[-x+Math.sin(t*5)*.12,-y]),0,-1.65)]}},
+ {n:'生樹',h:'食指畫圈',to:3.6,
+  pose(t){const a=t*3.4;return[put(hand([1,0,1,1,1]),Math.cos(a)*.42,Math.sin(a)*.42)]}},
+ {n:'亮星',h:'彈指',to:4.1,
+  pose(t){const u=t%1.8,k=1-wob(u,.9,1)+wob(u,1.5,1.8),p=hand([0,.1,1-k,.75,.85]);pull(p,4,-.1,-1.22,k);pull(p,3,-.32,-.95,k);pull(p,11,-.03,-1.4,k);pull(p,12,-.07,-1.28,k);return[p]}},
+ {n:'點燈',h:'食指由上掃落',to:6.7,
+  pose(t){const u=t%2,k=wob(u,.5,1.2)-wob(u,1.7,2);return[put(hand([1,0,1,1,1]),Math.sin(k*9)*.16,-.65+k*1.45)]}},
+ {n:'送禮',h:'雙手張開',to:7.9,
+  pose(t){const u=t%2.2,c=1-wob(u,.5,.8)+wob(u,2,2.2),p=put(hand([c,c,c,c,c]),0,0,.8);return[put(mirror(p),-.78),put(p,.78)]}},
+ {n:'馴鹿',h:'雙手比心',to:9.4,
+  pose(t){const u=t%2.4,k=1-Math.min(wob(u,.3,.7),1-wob(u,2.1,2.4)),p=heartHand();return[put(p,-k*.5,-.6),put(mirror(p),k*.5,-.6)]}},
+ {n:'變 QR',h:'手掌向下壓',to:9.4,flip:true,
+  pose(t){const u=t%2,k=wob(u,.8,1.15)-wob(u,1.7,2);return[put(hand([0,0,0,0,0]),0,-.5+k*1.15)]}}],LAST=STEPS.length-1;
+
+const BONES=[[0,1,2,3,4],[0,5,6,7,8],[9,10,11,12],[13,14,15,16],[0,17,18,19,20],[5,9,13,17]];
+// without a video the same gestures are drawn in white lines: each gesture first, then its effect
+const LEAD=[1.35,1.9,1.1,1.25,.9,.85],HOLD=[99,99,1.4,1.65,1.9,2],TO=[.3,3.6,4.1,6.7,7.9,9.4];let gi=0,gt=0;
+const hc=$('hand'),hx=hc.getContext('2d');
+let grain=[];
+function hands(on){const d=Math.min(devicePixelRatio||1,2),w=hc.clientWidth*d|0,h=hc.clientHeight*d|0;if(hc.width!==w||hc.height!==h){hc.width=w;hc.height=h}hx.clearRect(0,0,w,h);if(!on)return;
+ if(gi===0)for(let i=0;i<3;i++)grain.push([w/2+(Math.random()-.5)*h*.07,h*.67,(Math.random()-.5)*h*.004,h*.004]);grain=grain.filter(p=>p[1]<h);hx.fillStyle='#fffdf4';for(const p of grain){p[3]+=h*.0009;p[0]+=p[2];p[1]+=p[3];hx.fillRect(p[0],p[1],h*.007,h*.01)}
+ hx.lineCap=hx.lineJoin='round';for(const p of STEPS[gi].pose(Math.min(gt,HOLD[gi]))){const q=p.map(([a,b])=>[w/2+a*h*.23,h*.72+b*h*.23]);
+  const go=()=>{hx.beginPath();for(const b of BONES)b.forEach((i,k)=>hx[k?'lineTo':'moveTo'](...q[i]));hx.stroke()};
+  hx.strokeStyle='rgba(255,255,255,.22)';hx.lineWidth=h*.022;go();hx.strokeStyle='#fff';hx.lineWidth=h*.0066;go();hx.fillStyle='#fff';q.forEach((c,i)=>{hx.beginPath();hx.arc(...c,h*(i&&i%4===0?.0155:.012),0,7);hx.fill()})}}
+let W=0,HH=0,f=1,goal=1,T=T0,az=.75,clock=0,last=0,state='start',drag=null;
+function deco(e,yaw){
+ U.uF.value=e;U.uT.value=clock;
+ const s=Math.max(0,1-e*1.6),st=Math.max(.001,s*back((T-3.6)/.5)),tk=Math.max(.001,s*c01(T/.6));
+ star.scale.setScalar(n*.08*st);star.position.y=H+n*.04;star.rotation.y=-yaw;
+ trunk.scale.set(n*.07*tk,n*.14*tk,n*.07*tk);trunk.position.y=n*.07*tk;
+ const ds=Math.max(.001,n*.44*s*back((T-7.9)/.9)),oa=-(clock*.7)+1,rr=n*.62,gait=clock*9;
+ deer.visible=ds>.01;deer.scale.setScalar(ds);deer.position.set(Math.cos(oa)*rr,Math.abs(Math.sin(gait/2))*n*.05+.3,Math.sin(oa)*rr);deer.rotation.y=-oa+Math.PI/2;
+ legs.forEach(([g,k,p])=>{g.rotation.z=Math.sin(gait+p)*.75;k.rotation.z=-Math.max(0,Math.cos(gait+p))*.9});
+ star.visible=trunk.visible=s>.01;}
+function render(){
+ opening(T);
+ const e=ease(f),tau=Math.PI*2,near=Math.round(az/tau)*tau,ang=.3+(Math.PI/2-.3)*e,yaw=az+(near-az)*e;
+ root.rotation.x=ang;inner.rotation.y=yaw;
+ const pt=16,pb=158,reg=Math.max(180,HH-pt-pb),m=n+8,dg=m*(1.42-.42*e),top=H*1.1;
+ const low=-dg/2*Math.sin(ang)-2*(1-e),high=Math.max(top*Math.cos(ang),dg/2*Math.sin(ang)),wide=n*1.12+(m*1.17-n*1.12)*e;
+ const v=Math.max((high-low)*1.04,wide*reg/W)*HH/reg,a=W/HH;
+ root.position.y=-(high+low)/2+(pb-pt)/2/HH*v;
+ cam.top=v/2;cam.bottom=-v/2;cam.right=v*a/2;cam.left=-cam.right;cam.updateProjectionMatrix();
+ deco(e,yaw);
+ flakes.forEach((p,i)=>{sp[i*3]=p[0]*v*a/2+Math.sin(clock*.6+p[3])*v*.01;sp[i*3+1]=v/2-((p[1]+clock*p[2])%1)*v;sp[i*3+2]=-300});
+ sg.attributes.position.needsUpdate=true;snow.material.opacity=1-e;snow.visible=e<.98;
+ paint(e)}
+const size=()=>{if(ar)return;W=box.clientWidth;HH=box.clientHeight;if(!W||!HH)return;R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.setSize(W,HH,false);render()};
+function step(d){
+ if(!reduce)clock+=d;
+ if(f!==goal)f=reduce?goal:goal>f?Math.min(1,f+d/1.5):Math.max(0,f-d/1.5);
+ if(state==='play'&&gi<6){gt+=d;if(gt>LEAD[gi]&&goal){goal=0;label()}if(T>=TO[gi]-1e-6){gi++;gt=0}}
+ hands(state==='play'&&gi<6);
+ if((state==='play'&&(gi>5||gt>LEAD[gi]||reduce)||state==='end')&&T<END){const p=T;T=reduce?END:Math.min(gi<6&&state==='play'?TO[gi]:END,T+d);cue(p,T);if(T>=GREET&&state==='play'){state='end';show('end')}}
+ if(!goal&&!drag&&!reduce)az+=d*.3;
+ render()}
+function loop(now){requestAnimationFrame(loop);const d=Math.min(.05,(now-last)/1000||0);last=now;if(ar)arStep(d,now);else if(W&&HH)step(d)}
+const label=()=>$('flip').textContent=goal?'變回聖誕樹':'變回 QR';
+const play=async()=>{await wake();f=1;goal=1;gi=gt=0;T=T0;az=.75;state='play';show('hands')};
+$('skip2').onclick=()=>{gi=6;goal=0;T=END;state='end';label();show('end')};
+const flip=()=>{if(state!=='end')return;T=END;goal=goal?0:1;label();[0,2,4,5,7,9].forEach((k,i)=>bell(k,.08,(i-2.5)*.25,1.6,i*.16))};
+// video first; it ends on the QR code, which then turns back into the finished tree
+const reveal=()=>{const v=$('v');if($('film').hidden)return;v.pause();$('film').hidden=true;T=END;f=1;goal=0;az=.75;state='end';label();show('end');[0,2,4,5,7,9].forEach((k,i)=>bell(k,.08,(i-2.5)*.25,1.6,i*.16))};
+const begin=async()=>{if(!hasFilm)return play();wake();const v=$('v');v.currentTime=0;v.muted=mute;v.controls=false;$('film').hidden=false;show('play');try{await v.play()}catch{v.controls=true}};
+$('v').onended=reveal;$('skip').onclick=reveal;$('v').onerror=()=>{hasFilm=false;if(!$('film').hidden){$('film').hidden=true;play()}};
+// open the card, let the QR code be seen, then start
+const wait=ms=>new Promise(r=>setTimeout(r,reduce?0:ms));
+$('open').onclick=async()=>{if(state!=='start')return;state='open';f=goal=1;await wake();show('open');$('book').className='spread';[4,5,7].forEach((k,i)=>bell(k,.08,0,1.4,i*.15));await wait(2800);$('book').className='';await wait(2300);if(state==='open')begin()};
+$('shut').onclick=async()=>{goal=1;state='closing';show('open');$('book').className='spread';[7,5,4].forEach((k,i)=>bell(k,.07,0,1.2,i*.12));await wait(1500);$('book').className='shut';await wait(900);state='start';show('start')};
+$('again').onclick=begin;$('flip').onclick=flip;
+$('snd').onclick=()=>{mute=!mute;if(out)out.gain.value=mute?0:1;wake();$('snd').textContent=mute?'聲音：關':'聲音：開';$('snd').setAttribute('aria-pressed',!mute)};
+box.onpointerdown=e=>{drag={x:e.clientX,m:0};box.setPointerCapture(e.pointerId)};
+box.onpointermove=e=>{if(!drag)return;const d=e.clientX-drag.x;drag.x=e.clientX;drag.m+=Math.abs(d);if(!goal)az+=d*.01};
+box.onpointerup=()=>{if(drag&&drag.m<6)state==='start'?$('open').click():flip();drag=null};box.onpointercancel=()=>drag=null;
+// ===== AR: the rear camera finds the QR code on the printed card and the tree stands on it =====
+const arBox=$('ar'),ab=$('arBack'),ax=ab.getContext('2d'),small=document.createElement('canvas'),sx=small.getContext('2d',{willReadFrequently:true});
+const eye=new THREE.PerspectiveCamera(40,1,5,40000);let ar=null;
+const V3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+const loadQR=()=>self.jsQR?Promise.resolve():new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';s.integrity='sha384-b5Ya4Bq3qCyz39m2ISh+4DxjAIljdeFwK/BsXLuj9gugaNwAcj/ia15fxNZL9Nlx';s.crossOrigin='anonymous';s.onload=ok;s.onerror=()=>no(Error('jsqr'));document.head.append(s)});
+// four measured points (three corner squares and the small one) -> where the card is. Card axes: u right, v down; camera: x right, y down, z forward.
+const spot=(p,[u,v])=>{const q=V3(u,v,0).applyQuaternion(p.q).add(p.t);return[q.x/q.z,q.y/q.z]};
+const miss=(p,O,P)=>O.flatMap((o,i)=>{const[a,b]=spot(p,o);return[a-P[i][0],b-P[i][1]]}),sum2=r=>r.reduce((a,x)=>a+x*x,0);
+function linear(A,b){const m=b.length;A=A.map((r,i)=>[...r,b[i]]);for(let i=0;i<m;i++){let k=i;for(let j=i+1;j<m;j++)if(Math.abs(A[j][i])>Math.abs(A[k][i]))k=j;[A[i],A[k]]=[A[k],A[i]];if(Math.abs(A[i][i])<1e-14)return null;
+  for(let j=0;j<m;j++)if(j!==i){const f=A[j][i]/A[i][i];for(let c=i;c<=m;c++)A[j][c]-=f*A[i][c]}}return A.map((r,i)=>r[m]/r[i])}
+function nudge(p,d){return{q:new THREE.Quaternion().setFromEuler(new THREE.Euler(d[0],d[1],d[2])).multiply(p.q),t:V3(p.t.x+d[3],p.t.y+d[4],p.t.z+d[5])}}
+function refine(p,O,P){let r=miss(p,O,P),e=sum2(r),mu=1e-3;for(let it=0;it<12;it++){const L=p.t.z,h=[1e-5,1e-5,1e-5,L*1e-5,L*1e-5,L*1e-5],J=h.map((s,i)=>{const d=[0,0,0,0,0,0];d[i]=s;return miss(nudge(p,d),O,P).map((x,k)=>(x-r[k])/s)});
+  const A=J.map((a,i)=>J.map((b,j)=>a.reduce((s,x,k)=>s+x*b[k],0)*(i===j?1+mu:1))),d=linear(A,J.map(a=>-a.reduce((s,x,k)=>s+x*r[k],0)));if(!d)break;
+  const c=nudge(p,d),rc=miss(c,O,P),ec=sum2(rc);if(ec<e&&c.t.z>0){const gain=e-ec;p=c;r=rc;e=ec;mu*=.3;if(gain<1e-14)break}else{mu*=8;if(mu>1e4)break}}return[p,e]}
+function locate(O,P,prev){const A=[],b=[];O.forEach(([u,v],i)=>{const[x,y]=P[i];A.push([u,v,1,0,0,0,-x*u,-x*v],[0,0,0,u,v,1,-y*u,-y*v]);b.push(x,y)});
+ const h=linear(A,b);if(!h)return null;const a=V3(h[0],h[3],h[6]),c=V3(h[1],h[4],h[7]),k=2/(a.length()+c.length()),t=V3(h[2],h[5],1).multiplyScalar(k);
+ a.normalize();const z=a.clone().cross(c).normalize(),y=z.clone().cross(a),q=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(a,y,z));
+ // seen from far away two tilts look alike: stay with the one that agrees with the last picture
+ let best=null;for(const s of[{q,t},{q:q.clone(),t,flip:1},prev]){if(!s)continue;let g=s;
+  if(s.flip){const view=t.clone().normalize(),nrm=V3(0,0,1).applyQuaternion(q),ax=nrm.clone().cross(view);if(ax.length()<.02)continue;const an=nrm.angleTo(view);g={q:new THREE.Quaternion().setFromAxisAngle(ax.normalize(),2*an).multiply(q),t}}
+  const[p,e]=refine(g,O,P),cost=e+(prev?(.0000004*p.q.angleTo(prev.q)):0);if(p.t.z>0&&V3(0,0,1).applyQuaternion(p.q).dot(p.t)>0&&(!best||cost<best.cost))best={...p,e,cost}}
+ return best}
+// A code seen at a slant is hard to read, so the picture is flattened first: with the last known place of the card, or, while searching, as if the card lay on a table at 0, 45 or 60 degrees.
+// view = plane point (u,v) -> camera; the flat picture is w x h and covers u0..,v0.. at `step` per pixel
+const flatPx=new Uint8ClampedArray(700*700*4);
+function flatten(v,F,m,u0,v0,step,w,h){const vw=v.videoWidth,vh=v.videoHeight,at=(i,j)=>{const a=u0+i*step,b=v0+j*step,z=m[6]*a+m[7]*b+m[8];return[z,(m[0]*a+m[1]*b+m[2])/z*F+vw/2,(m[3]*a+m[4]*b+m[5])/z*F+vh/2]};
+ const C=[at(0,0),at(w,0),at(0,h),at(w,h)];if(C.some(c=>c[0]<=0))return null;
+ const x0=Math.max(0,Math.floor(Math.min(...C.map(c=>c[1])))),y0=Math.max(0,Math.floor(Math.min(...C.map(c=>c[2])))),x1=Math.min(vw,Math.ceil(Math.max(...C.map(c=>c[1])))),y1=Math.min(vh,Math.ceil(Math.max(...C.map(c=>c[2]))));if(x1-x0<30||y1-y0<30)return null;
+ const k=Math.min(1,900/Math.max(x1-x0,y1-y0)),W=Math.round((x1-x0)*k),H2=Math.round((y1-y0)*k);if(small.width<W||small.height<H2){small.width=Math.max(small.width,W);small.height=Math.max(small.height,H2)}
+ sx.drawImage(v,x0,y0,x1-x0,y1-y0,0,0,W,H2);const s=sx.getImageData(0,0,W,H2).data,o=flatPx.subarray(0,w*h*4);
+ for(let j=0,q=0;j<h;j++){const b=v0+(j+.5)*step;for(let i=0;i<w;i++,q+=4){const a=u0+(i+.5)*step,z=1/(m[6]*a+m[7]*b+m[8]),x=(((m[0]*a+m[1]*b+m[2])*z*F+vw/2)-x0)*k-.5,y=(((m[3]*a+m[4]*b+m[5])*z*F+vh/2)-y0)*k-.5;
+  let c=90;if(x>=0&&y>=0&&x<W-1&&y<H2-1){const X=x|0,Y=y|0,fx=x-X,fy=y-Y,t=(Y*W+X)*4,L=t=>(s[t]*3+s[t+1]*6+s[t+2])/10;c=(L(t)*(1-fx)+L(t+4)*fx)*(1-fy)+(L(t+W*4)*(1-fx)+L(t+W*4+4)*fx)*fy}
+  o[q]=o[q+1]=o[q+2]=c;o[q+3]=255}}
+ const r=jsQR(o,w,h,{inversionAttempts:'dontInvert'}),g=r&&r.location;if(!g||!g.bottomRightAlignmentPattern)return null;
+ return{dim:17+4*r.version,P:[g.topLeftFinderPattern,g.topRightFinderPattern,g.bottomLeftFinderPattern,g.bottomRightAlignmentPattern].map(c=>at(c.x,c.y).slice(1))}}
+function look(v,F){ar.turn++;const p=ar.raw,age=performance.now()-ar.seen;
+ if(p&&(age<400||(ar.turn%3===0&&age<2500))){const e=new THREE.Matrix4().makeRotationFromQuaternion(p.q).elements,r=n*(age<120?.72:1),w=age<120?340:440;return flatten(v,F,[e[0],e[4],p.t.x,e[1],e[5],p.t.y,e[2],e[6],p.t.z],-r,-r,2*r/w,w,w)}
+ const an=[0,Math.PI/4,Math.PI/3][ar.turn%3],hw=v.videoWidth/2/F,hh=Math.min(.62,v.videoHeight/2/F),c=Math.cos(an),s=Math.sin(an),step=an?.0017:Math.max(hw,hh)*2/690,w=Math.min(700,2*hw*1.12/step|0),h=Math.min(700,2*hh/step|0);
+ return flatten(v,F,[1,0,0,0,c,0,0,-s,1],-w*step/2,-h*step/2,step,w,h)}
+const say=s=>{if($('arSay').textContent!==s)$('arSay').textContent=s;$('arSay').classList.toggle('off',!s)};
+function arStep(d,now){const v=ar.v,vw=v.videoWidth,vh=v.videoHeight,W=arBox.clientWidth,h=arBox.clientHeight;if(!vw||!W)return;
+ if(v.currentTime===ar.shot)return;ar.shot=v.currentTime;d=Math.min(.1,(now-ar.last)/1000||0);ar.last=now;
+ const dpr=Math.min(devicePixelRatio||1,2),fit=Math.max(W/vw,h/vh),cw=W/fit,ch=h/fit,cx=(vw-cw)/2,cy=(vh-ch)/2,F=.8*Math.max(vw,vh);
+ const bk=Math.min(dpr,1/fit*1),bw=Math.round(W*bk),bh=Math.round(h*bk);if(ab.width!==bw||ab.height!==bh){ab.width=bw;ab.height=bh}
+ if(R.getPixelRatio()!==dpr||ar.W!==W||ar.H!==h){R.setPixelRatio(dpr);R.setSize(W,h,false);ar.W=W;ar.H=h}
+ const got=look(v,F);ax.drawImage(v,cx,cy,cw,ch,0,0,bw,bh); // the picture shown is the very one that was searched, so the tree does not lag behind it
+ if(got){const s=n/got.dim,a=(got.dim/2-3.5)*s,b=(got.dim/2-6.5)*s,p=locate([[-a,-a],[a,-a],[-a,a],[b,b]],got.P.map(([x,y])=>[(x-vw/2)/F,(y-vh/2)/F]),ar.raw);
+  if(p){ar.raw=p;const fresh=!ar.pose||now-ar.seen>700,px=ar.P?Math.max(...got.P.map((q,i)=>Math.hypot(q[0]-ar.P[i][0],q[1]-ar.P[i][1])))*fit:0,k=fresh?1:c01(.18+px/14);
+   ar.P=got.P;if(fresh)ar.pose={q:p.q.clone(),t:p.t.clone()};else{ar.pose.q.slerp(p.q,k);ar.pose.t.lerp(p.t,Math.max(k,.35))}
+   const face=V3(0,0,1).applyQuaternion(ar.pose.q).dot(ar.pose.t.clone().normalize());if(ar.auto){if(fresh&&ar.stand===null)ar.goal=ar.stand=face>.8?1:0;else if(face>.88)ar.goal=1;else if(face<.74)ar.goal=0}
+   ar.seen=now}}
+ const age=now-ar.seen,on=!!ar.pose&&age<2500;ar.size+=((on?1:0)-ar.size)*Math.min(1,d*(on?9:6));
+ $('arAim').hidden=on;say(!ar.pose?'把鏡頭對住卡上的 QR':age>500?'看不到 QR，把它移回畫面':T<GREET?'':now-ar.t0<9000+GREET*1000&&!ar.done?'慢慢圍着卡走，看不同角度':'');
+ if(on&&age<500){if(!ar.t0)ar.t0=now;const p=T;T=Math.min(END,T+d);cue(p,T)}clock+=d;$('arMsg').classList.toggle('off',!(on&&T>=GREET));
+ ar.stand+=(ar.goal-ar.stand)*Math.min(1,d*4);
+ if(!ar.pose||ar.size<.01){R.clear();return}
+ opening(T);deco(0,0);U.uB.value=1.25;
+ // card -> camera -> three.js axes (y up, z back); tree y = out of the card, tree z = down the code. "stand" tips the tree up in front of a card that faces the viewer.
+ const g=c=>c.applyQuaternion(ar.pose.q),e1=g(V3(1)),e2=g(V3(0,1)),e3=g(V3(0,0,1)),b=ar.stand,an=-Math.PI/2*b,fl=q=>V3(q.x,-q.y,-q.z),X=fl(e1),Y=fl(e3).negate(),Z=fl(e2),k=1.2*ar.size;
+ const at=fl(ar.pose.t).addScaledVector(Z,n*.55*b).addScaledVector(Y,n*.4*b),y=Y.clone().multiplyScalar(Math.cos(an)).addScaledVector(Z,Math.sin(an)),z=Z.clone().multiplyScalar(Math.cos(an)).addScaledVector(Y,-Math.sin(an));
+ root.matrix.makeBasis(X,y,z).scale(V3(k,k,k)).setPosition(at);root.matrixWorldNeedsUpdate=true;inner.rotation.y=0;
+ const fpx=F*fit;eye.fov=2*Math.atan(h/2/fpx)*180/Math.PI;eye.aspect=W/h;eye.updateProjectionMatrix();
+ const one=fpx/ar.pose.t.z*k;fxm.size=Math.max(1.5,n*.016*one);snow.material.size=Math.max(1.5,n*.012*one);snow.material.opacity=1;snow.visible=T>0;
+ flakes.forEach((p,i)=>{const a=i*2.4,r=n*(.15+.6*((i*.618)%1));sp[i*3]=Math.cos(a)*r+Math.sin(clock*.6+p[3])*n*.03;sp[i*3+1]=n*1.6*(1-(p[1]+clock*p[2]*1.4)%1);sp[i*3+2]=Math.sin(a)*r});sg.attributes.position.needsUpdate=true;
+ R.render(scene,eye)}
+const arFail=e=>({NotAllowedError:'未能使用鏡頭。請在瀏覽器設定允許使用鏡頭，再試一次。',NotFoundError:'找不到鏡頭。請用手機打開這張卡。',NotReadableError:'鏡頭正被其他程式使用。關掉它再試。'}[e.name]||(e.message==='jsqr'?'未能下載 AR 元件。請檢查網絡再試。':'這個瀏覽器用不到鏡頭。請用 Safari 或 Chrome 打開這張卡。'));
+async function arOpen(){if(ar||arBox.dataset.busy)return;arBox.dataset.busy=1;arBox.hidden=false;$('arAim').hidden=true;$('arMsg').classList.add('off');say('正在打開鏡頭…');wake();let st;
+ try{if(!navigator.mediaDevices?.getUserMedia)throw Error('none');[st]=await Promise.all([navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:'environment'},width:{ideal:1280},height:{ideal:720}}}).then(s=>st=s),loadQR()]);
+  const v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=st;await v.play();if(arBox.hidden)throw Error('closed');
+  ar={v,st,turn:0,raw:null,pose:null,seen:-1e9,size:0,stand:null,goal:0,auto:true,last:0,shot:-1,t0:0,keep:[T,f,goal,az]};
+  T=T0;arBox.insertBefore(R.domElement,$('arAim'));root.matrixAutoUpdate=false;root.position.set(0,0,0);root.rotation.set(0,0,0);inner.add(snow);R.clear();
+ }catch(e){if(st)st.getTracks().forEach(t=>t.stop());if(!arBox.hidden)say(arFail(e))}
+ delete arBox.dataset.busy}
+function arClose(){arBox.hidden=true;if(!ar)return;ar.st.getTracks().forEach(t=>t.stop());[T,f,goal,az]=ar.keep;ar=null;U.uB.value=1;scene.add(snow);root.matrixAutoUpdate=true;root.scale.set(1,1,1);box.append(R.domElement);size()}
+$('arGo').onclick=$('arGo2').onclick=arOpen;$('arX').onclick=arClose;
+$('arTurn').onclick=()=>{if(ar&&ar.pose){ar.auto=false;ar.goal=ar.goal>.5?0:1}};$('arAgain').onclick=()=>{if(ar){T=T0;ar.t0=0}};
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!arBox.hidden)arClose()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&ar)arClose()});
+const ro=new ResizeObserver(size);ro.observe(box);requestAnimationFrame(loop);
+/*TEST*/
+}catch(e){console.error(e);show('end');$('book').className='';for(const i of['again','flip','snd','shut'])$(i).style.display='none';$('arGo').hidden=$('arGo2').hidden=true}
+}</script></body></html>
